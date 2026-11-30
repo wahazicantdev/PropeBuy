@@ -14,6 +14,7 @@
     "evalAccounts": "node prisma/evaluation.accounts.js",
     "demoCatalog": "node prisma/catalog.apply.js",
     "privatizeDocs": "node prisma/privatize.documents.js",
+    "setWeights": "node prisma/set.weights.js",
     "postinstall": "prisma generate"
   },
   "keywords": [],
