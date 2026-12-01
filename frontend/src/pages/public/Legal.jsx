@@ -3,7 +3,7 @@ import PublicNav from "../../components/PublicNav.jsx";
 import SiteFooter from "../../components/SiteFooter.jsx";
 
 // Last change to either document
-const UPDATED = "November 26, 2026";
+const UPDATED = "November 30, 2026";
 
 // ── TERMS OF USE ───────────────────────────────────────
 // Plain-language rules. Each section is [heading, paragraphs[]].
@@ -18,7 +18,7 @@ const TERMS = [
     "Keep your password private. You are responsible for what happens under your account.",
   ]],
   ["What can be sold", [
-    "Only physical goods that can be picked up or delivered, in these categories: Food and Packaged Goods, Clothing and Apparel, Home and Living, Health and Beauty, Electronics and Gadgets, Automotive Supplies, and Others.",
+    "Only physical goods that can be picked up or delivered, in these categories: Food and Packaged Goods, Clothing and Apparel, Home and Living, Health and Beauty, Electronics and Gadgets, Automotive Supplies, School Supplies, and Others.",
     "Not allowed: services, dine-in meals, fresh palengke produce, and regulated goods that need a permit the seller does not have (for example medicines, alcohol sold to minors, firearms). Administrators may remove any listing that breaks these rules.",
   ]],
   ["Orders and stock", [
