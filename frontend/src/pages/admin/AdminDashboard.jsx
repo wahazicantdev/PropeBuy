@@ -270,9 +270,9 @@ const AdminDashboard = () => {
         </p>
       )}
 
-      {/* Scope note — charts are Phase F, said out loud instead of faked */}
+      {/* Scope note — tells admins how the bars are scaled */}
       <p className="mt-3 font-body text-xs text-passive">
-        Bars are relative to the busiest barangay. Full charts land in Phase F.
+        Bars are relative to the busiest barangay.
       </p>
     </div>
   );
