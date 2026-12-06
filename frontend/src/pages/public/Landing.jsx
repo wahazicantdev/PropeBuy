@@ -36,8 +36,8 @@ const Landing = () => {
   // Pilot numbers — straight from Chapter 1, ties the build to the paper
   const stats = [
     { n: "431+", l: "Local sellers in Poblacion" },
-    { n: "927+", l: "Establishments in the pilot" },
-    { n: "7", l: "Categories of local goods" },
+    { n: "927+", l: "Establishments in Poblacion" },
+    { n: "8", l: "Categories of local goods" },
   ];
 
   // Trust points — buyer-facing benefits, no tech terms

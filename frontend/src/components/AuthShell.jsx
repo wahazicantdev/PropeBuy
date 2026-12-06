@@ -5,7 +5,7 @@ import Icon from "./Icon.jsx";
 // selling, new members about why the two documents are asked for
 const PITCH = {
   buyer: {
-    title: "Shop your barangay",
+    title: "Discover the Best of Your Barangay",
     points: [
       { icon: "verified_user", text: "Every seller is document-verified" },
       { icon: "location_on", text: "Goods from your own barangay first" },
