@@ -3,7 +3,7 @@ import PublicNav from "../../components/PublicNav.jsx";
 import SiteFooter from "../../components/SiteFooter.jsx";
 
 // Last change to either document
-const UPDATED = "November 30, 2026";
+const UPDATED = "December 7, 2026";
 
 // ── TERMS OF USE ───────────────────────────────────────
 // Plain-language rules. Each section is [heading, paragraphs[]].
@@ -37,6 +37,10 @@ const TERMS = [
     "A buyer may cancel an order while it is still Reserved. A seller may cancel an order before it is fulfilled. Cancelled items go back to stock.",
     "If a cancelled order was already paid online, PropeBuy refunds the buyer through PayMongo. Cash orders have nothing to refund.",
   ]],
+  ["Messages", [
+    "Buyers can message a store about a product or an order, and a store can message buyers who ordered from it. Buyers and sellers can also message PropeBuy Support. Keep every payment inside the PropeBuy checkout: never send money outside it, and report anyone who asks you to.",
+    "Do not use messages to harass, spam or share another person's private information. Either side can report a chat, and PropeBuy staff may then read it and act on it like any other report.",
+  ]],
   ["Reports and complaints", [
     "Buyers can report a product from its page (for example a delivery fee that is too high for the weight, a wrong weight, or a fake or prohibited item) or report a store from their order page (for example a scam or a seller who did not deliver).",
     "PropeBuy staff review every report and the store's report history, then dismiss it, warn the seller, remove the product, or suspend the seller. The buyer and the seller both get a notice, and every decision is recorded. False reports can lead to action on the reporter's account.",
@@ -54,6 +58,7 @@ const PRIVACY = [
     "Account: your name, email address, password (stored scrambled, never readable), role and barangay.",
     "Verification: photos of your government ID and Barangay Certificate, and the details our system reads from them (name, barangay and certificate date) to help staff check them.",
     "Shopping and selling: delivery or store address, store map pin, products, orders, payments, ratings and, for sellers, the GCash number for payouts.",
+    "Messages: what you write in chats with stores, buyers and PropeBuy Support, with the time it was sent.",
   ]],
   ["Why we collect it", [
     "To verify that every buyer and seller is a real resident, to process orders and payments, to deliver goods, to pay sellers, to meet tax rules, and to keep the marketplace safe.",
@@ -61,6 +66,7 @@ const PRIVACY = [
   ]],
   ["Who can see it", [
     "Only authorized PropeBuy staff can open verification documents, and a barangay verifier can do so only for applicants of their own barangay if that barangay assigned one. Every opening is recorded in our activity log. Sellers see the name, barangay and delivery address of buyers who order from them. Buyers see a seller's store name, address and map pin.",
+    "A chat between a buyer and a seller is seen only by those two. PropeBuy staff can read it only after one of them reports it, and every such opening is recorded in our activity log. Support chats are seen by the member and the PropeBuy Support team.",
     "Service providers process data for us under their own security rules: Neon (database), Cloudinary (photos), PayMongo (payments) and Brevo (email codes). We do not see or store your GCash or card login.",
   ]],
   ["How long we keep it", [
