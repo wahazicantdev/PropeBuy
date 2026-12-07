@@ -29,6 +29,7 @@ import reviewRoutes from "./routes/review.routes.js";
 import payoutRoutes from "./routes/payout.routes.js";
 import addressRoutes from "./routes/address.routes.js";
 import reportRoutes from "./routes/report.routes.js";
+import messageRoutes from "./routes/message.routes.js";
 
 const app = express();
 
@@ -145,6 +146,8 @@ app.use("/api/reviews", reviewRoutes);
 app.use("/api/payouts", payoutRoutes);
 app.use("/api/addresses", addressRoutes);
 app.use("/api/reports", reportRoutes);
+// Buyer-seller chats and PropeBuy Support (12-07)
+app.use("/api/messages", messageRoutes);
 
 // Health check route
 app.get("/", (req, res) => {

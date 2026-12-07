@@ -31,6 +31,16 @@ import {
   getBarangayInsights,
 } from "../controllers/staff.controller.js";
 import { getReports, decideReport } from "../controllers/report.controller.js";
+import {
+  listSupport,
+  getSupportUnread,
+  getSupport,
+  replySupport,
+  updateSupport,
+  startSupportAsStaff,
+  viewReportedConversation,
+} from "../controllers/support.controller.js";
+import { messageLimiter } from "../middleware/rateLimit.middleware.js";
 import { protect, authorize } from "../middleware/auth.middleware.js";
 import { allowAdmin } from "../middleware/adminAccess.middleware.js";
 import {
@@ -90,6 +100,19 @@ adminRoutes.put("/products/:id/remove", ...staff("products"), validateIdParam, r
 // Queue by status; decide: dismiss, warn, remove product, suspend seller
 adminRoutes.get("/reports", ...staff("reports"), getReports);
 adminRoutes.patch("/reports/:id", ...staff("reports"), validateIdParam, decideReport);
+
+// ── PROPEBUY SUPPORT INBOX (12-07) ─────────────────────
+// Shared inbox for super admins and moderators. /unread and /start come
+// before /:id so they are never read as an id.
+adminRoutes.get("/support", ...staff("support"), listSupport);
+adminRoutes.get("/support/unread", ...staff("support"), getSupportUnread);
+adminRoutes.post("/support/start", ...staff("support"), messageLimiter, startSupportAsStaff);
+adminRoutes.get("/support/:id", ...staff("support"), validateIdParam, getSupport);
+adminRoutes.post("/support/:id/messages", ...staff("support"), validateIdParam, messageLimiter, replySupport);
+// Body: { action: "CLAIM" | "RESOLVE" | "REOPEN" }
+adminRoutes.patch("/support/:id", ...staff("support"), validateIdParam, updateSupport);
+// A buyer-seller chat, read-only, only after it was reported
+adminRoutes.get("/conversations/:id", ...staff("support"), validateIdParam, viewReportedConversation);
 
 // ── ORDER OVERSIGHT ────────────────────────────────────
 adminRoutes.get("/orders", ...staff("orders"), getAllOrders);

@@ -19,6 +19,7 @@ export const ADMIN_AREAS = {
   products: [SUPER, MOD], // product moderation
   orders: [SUPER, MOD], // order oversight
   reports: [SUPER, MOD], // buyer reports: dismiss, warn, remove, suspend (11-26)
+  support: [SUPER, MOD], // PropeBuy Support inbox and reported chats (12-07)
   payouts: [SUPER], // seller payouts and buyer refunds
   settings: [SUPER], // barangays and categories
   staff: [SUPER], // staff accounts

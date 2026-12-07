@@ -78,3 +78,17 @@ export const registerLimiter = rateLimit({
   max: 10,
   keyGenerator: ipKey,
 });
+
+// Messages (12-07) — 30 sends a minute per user stops spam and pasted
+// floods, while a real back-and-forth never comes close
+export const messageLimiter = rateLimit({
+  windowMs: 60 * 1000,
+  max: 30,
+  standardHeaders: true,
+  legacyHeaders: false,
+  keyGenerator: userOrIpKey,
+  message: {
+    success: false,
+    message: "You are sending messages too fast. Please wait a minute.",
+  },
+});
