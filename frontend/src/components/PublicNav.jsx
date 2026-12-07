@@ -5,6 +5,8 @@ import { Link, NavLink, useNavigate, useSearchParams } from "react-router-dom";
 import { useAuthStore } from "../stores/auth.store.js";
 import { useCartStore } from "../stores/cart.store.js";
 import Icon from "./Icon.jsx";
+// Unread chats for the buyer's Messages icon (12-07)
+import { useMessageUnread } from "../hooks/useUnread.js";
 
 // Public top nav — SHOP.CO header: black announcement bar for guests,
 // logo, text links, pill search, icon buttons. Links still switch by
@@ -32,6 +34,8 @@ const PublicNav = () => {
   const isAdmin = user?.role === "ADMIN";
   // Cart only for logged-in buyers — guests log in first (Yoy, 11-17)
   const showCart = isAuthenticated && user?.role === "BUYER";
+  // Buyers' chats with stores and PropeBuy Support; sellers use their sidebar
+  const unread = useMessageUnread(showCart);
 
   // Logout clears session and lands on landing
   const handleLogout = () => {
@@ -174,6 +178,17 @@ const PublicNav = () => {
             >
               <Icon name="search" size={24} />
             </button>
+            {/* Messages with unread count — logged-in buyers only (12-07) */}
+            {showCart && (
+              <Link to="/messages" className="relative p-1" aria-label="Messages" title="Messages">
+                <Icon name="chat" size={24} />
+                {unread.total > 0 && (
+                  <span className="absolute -top-1 -right-1 min-w-5 h-5 px-1 rounded-full bg-danger text-white font-body text-[11px] font-bold flex items-center justify-center">
+                    {unread.total}
+                  </span>
+                )}
+              </Link>
+            )}
             {/* Cart with live count — logged-in buyers only */}
             {showCart && (
               <Link to="/cart" className="relative p-1" aria-label="Cart">
@@ -198,8 +213,9 @@ const PublicNav = () => {
                 </Link>
               </>
             ) : (
-              // Members: their own account area
-              <Link to={accountPath} className="p-1" aria-label="Account">
+              // Members: their own account area. On phones it sits in the
+              // menu instead, so the Messages icon fits on a 390px screen
+              <Link to={accountPath} className="hidden md:block p-1" aria-label="Account">
                 <Icon name="person" size={24} />
               </Link>
             )}
@@ -241,6 +257,12 @@ const PublicNav = () => {
                 {l.label}
               </NavLink>
             ))}
+            {/* Account lives here on phones (its icon is desktop-only) */}
+            {isAuthenticated && (
+              <NavLink to={accountPath} onClick={() => setOpen(false)} className={linkClass}>
+                My account
+              </NavLink>
+            )}
             {/* Doors in for guests, door out for members */}
             {!isAuthenticated ? (
               // Two logins on one row, sign up full width below — fits a 390px phone

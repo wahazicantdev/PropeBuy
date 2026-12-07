@@ -8,7 +8,7 @@ import Icon from "../Icon.jsx";
 // Desktop: fixed left sidebar with grouped links, account card at the bottom.
 // Phone: top bar (menu, logo, bell) and a slide-down drawer.
 //
-// groups:   [{ title, links: [{ to, label, icon }] }]
+// groups:   [{ title, links: [{ to, label, icon, badge? }] }] — badge is an unread count
 // homePath: where the logo goes. area: "Seller center" / "Admin".
 // account:  node shown in the account card (name, badge).
 // onLogout: called by the Log out button.
@@ -41,6 +41,12 @@ const BackofficeLayout = ({ groups, homePath, area, account, onLogout }) => {
               <NavLink key={l.to} to={l.to} end={l.end} className={linkClass}>
                 <Icon name={l.icon} size={20} />
                 {l.label}
+                {/* Unread count, e.g. new messages (12-07) */}
+                {l.badge > 0 && (
+                  <span className="ml-auto min-w-5 h-5 px-1 rounded-full bg-danger text-white text-[11px] font-bold flex items-center justify-center">
+                    {l.badge > 99 ? "99+" : l.badge}
+                  </span>
+                )}
               </NavLink>
             ))}
           </div>

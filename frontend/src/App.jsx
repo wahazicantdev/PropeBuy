@@ -52,6 +52,9 @@ import Payouts from "./pages/admin/Payouts.jsx";
 // Admin roles (Yoy, 11-18): staff accounts, audit log, barangay numbers
 import StaffManagement from "./pages/admin/StaffManagement.jsx";
 import ActivityLog from "./pages/admin/ActivityLog.jsx";
+// Messaging (12-07): buyer-seller chats and the PropeBuy Support inbox
+import Messages from "./pages/shared/Messages.jsx";
+import SupportInbox from "./pages/admin/SupportInbox.jsx";
 import BarangayInsights from "./pages/admin/BarangayInsights.jsx";
 
 const App = () => {
@@ -84,6 +87,9 @@ const App = () => {
           <Route path="/orders" element={<OrderHistory />} />
           <Route path="/orders/:id" element={<OrderDetail />} />
           <Route path="/profile" element={<BuyerProfile />} />
+          {/* Chats with stores and PropeBuy Support (12-07) */}
+          <Route path="/messages" element={<Messages base="/messages" />} />
+          <Route path="/messages/:id" element={<Messages base="/messages" />} />
         </Route>
       </Route>
       {/* Seller - sidebar shell */}
@@ -102,6 +108,9 @@ const App = () => {
           <Route path="/seller/earnings" element={<Earnings />} />
           {/* Ratings of the seller's products, with replies */}
           <Route path="/seller/reviews" element={<Reviews />} />
+          {/* Chats with buyers and PropeBuy Support (12-07) */}
+          <Route path="/seller/messages" element={<Messages base="/seller/messages" />} />
+          <Route path="/seller/messages/:id" element={<Messages base="/seller/messages" />} />
         </Route>
       </Route>
       {/* Admin - role ADMIN, then each page checks the staff level's area
@@ -120,6 +129,9 @@ const App = () => {
           <Route path="/admin/orders" element={<AdminArea area="orders"><OrdersOverview /></AdminArea>} />
           {/* Buyer reports: dismiss, warn, remove product, suspend seller (11-26) */}
           <Route path="/admin/reports" element={<AdminArea area="reports"><Reports /></AdminArea>} />
+          {/* PropeBuy Support inbox: super admins and moderators (12-07) */}
+          <Route path="/admin/support" element={<AdminArea area="support"><SupportInbox /></AdminArea>} />
+          <Route path="/admin/support/:id" element={<AdminArea area="support"><SupportInbox /></AdminArea>} />
           {/* Taxonomy - barangay coverage and the categories */}
           <Route path="/admin/barangays" element={<AdminArea area="settings"><BarangayManagement /></AdminArea>} />
           <Route path="/admin/categories" element={<AdminArea area="settings"><CategoryManagement /></AdminArea>} />

@@ -6,6 +6,8 @@ import VerifiedBadge from "../VerifiedBadge.jsx";
 import Icon from "../Icon.jsx";
 // Newly verified sellers name their store before listing
 import StoreNamePrompt from "../StoreNamePrompt.jsx";
+// Unread chats for the Messages link (12-07)
+import { useMessageUnread } from "../../hooks/useUnread.js";
 
 // Seller links, grouped like a seller center: overview, catalog, sales, account
 const GROUPS = [
@@ -32,6 +34,14 @@ const GROUPS = [
 // Seller shell — the shared back-office frame with seller links
 const SellerLayout = () => {
   const { user, logout } = useAuthStore();
+  // Chats with buyers plus support replies waiting to be read
+  const unread = useMessageUnread();
+  // Same groups, with Messages and its badge added to Sales
+  const groups = GROUPS.map((g) =>
+    g.title === "Sales"
+      ? { ...g, links: [...g.links, { to: "/seller/messages", label: "Messages", icon: "chat", badge: unread.total }] }
+      : g,
+  );
 
   // Hard reload to the seller door: the seller guard would otherwise
   // bounce a logged-out user to the buyer login mid-render
@@ -44,7 +54,7 @@ const SellerLayout = () => {
     <>
     <StoreNamePrompt />
     <BackofficeLayout
-      groups={GROUPS}
+      groups={groups}
       homePath="/seller/dashboard"
       area="Seller center"
       onLogout={handleLogout}

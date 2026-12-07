@@ -8,6 +8,13 @@ import { endSession } from "../api/axios.js";
 // through useLiveTick() and refetch, so order and stock screens update
 // without a manual page refresh — objective 1e, word for word.
 export const LIVE_EVENT = "propebuy:live";
+// Chat events (12-07) get their own channel, so a new message refreshes
+// chat screens and badges without making every order page refetch
+export const CHAT_EVENT = "propebuy:chat";
+
+// True when this chat is open on screen right now
+const viewingChat = (conversationId) =>
+  new RegExp(`/(messages|support)/${conversationId}/?$`).test(window.location.pathname);
 
 // Socket hook — realtime order/payment/low-stock alerts.
 // Mounted ONCE in App.jsx so one connection serves every portal.
@@ -88,6 +95,28 @@ export const useSocket = () => {
       broadcast("account_status", payload);
     });
 
+    // ── CHAT EVENTS (12-07) ──
+    // New message: open chat screens append it, badges recount. A toast
+    // shows only when the message is from someone else and that chat is
+    // not already on screen.
+    // The payload's own `type` is the chat kind (DIRECT/SUPPORT); keep it as
+    // chatType so it never overwrites the event name
+    const chatBroadcast = (type, payload) =>
+      window.dispatchEvent(new CustomEvent(CHAT_EVENT, { detail: { ...payload, chatType: payload?.type, type } }));
+    socket.on("message_new", (payload) => {
+      const me = useAuthStore.getState().user?.id;
+      const m = payload.message;
+      if (m && m.senderId !== me && !viewingChat(payload.conversationId)) {
+        const text = m.body.length > 60 ? `${m.body.slice(0, 57)}...` : m.body;
+        toast(`${m.senderName}: ${text}`, { icon: "💬" });
+      }
+      chatBroadcast("message_new", payload);
+    });
+    // Read, claimed or resolved: lists and badges refresh quietly
+    socket.on("conversation_update", (payload) => {
+      chatBroadcast("conversation_update", payload);
+    });
+
     // Handshake refused — expired token. Stay quiet in the UI: the
     // axios 401 interceptor already handles logout on the next request.
     socket.on("connect_error", (err) => {
@@ -99,6 +128,29 @@ export const useSocket = () => {
   }, [user?.id, token]);
 
   return socketRef;
+};
+
+// Chat listener (12-07) — calls onEvent({ type, conversationId, message })
+// for every chat event while the component is mounted. The latest
+// callback is kept in a ref, so callers never need to memoize it.
+export const useChatEvents = (onEvent) => {
+  const ref = useRef(onEvent);
+  // Keep the newest callback without re-subscribing
+  useEffect(() => {
+    ref.current = onEvent;
+  });
+  useEffect(() => {
+    const handler = (e) => ref.current?.(e.detail);
+    window.addEventListener(CHAT_EVENT, handler);
+    return () => window.removeEventListener(CHAT_EVENT, handler);
+  }, []);
+};
+
+// Chat tick — bumps on every chat event, for lists and badges to refetch
+export const useChatTick = () => {
+  const [tick, setTick] = useState(0);
+  useChatEvents(() => setTick((t) => t + 1));
+  return tick;
 };
 
 // Live tick — a counter that bumps on every socket message.
