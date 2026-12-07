@@ -12,6 +12,9 @@ import { usePaged } from "../../hooks/usePaged.js";
 import { fetchReports, decideReport } from "../../api/admin.api.js";
 import { reasonLabel, REPORT_ACTION_LABEL } from "../../utils/reports.js";
 import { formatPeso } from "../../utils/format.js";
+// Reported buyer-seller chats open read-only (12-07)
+import ReportedChatModal from "../../components/chat/ReportedChatModal.jsx";
+import Icon from "../../components/Icon.jsx";
 
 // What staff can do with an open report. "product" ones need a product.
 const ACTIONS = [
@@ -36,6 +39,8 @@ const Reports = () => {
   const [busy, setBusy] = useState(false);
   // Bumped after a decision to reload the list
   const [reload, setReload] = useState(0);
+  // Chat opened from a chat report (12-07)
+  const [chatId, setChatId] = useState(null);
 
   // Load on mount, on chip change and after each decision
   useEffect(() => {
@@ -76,7 +81,7 @@ const Reports = () => {
     <div className="page-enter">
       <PageHeader
         title="Reports"
-        subtitle="Buyer reports about listings, delivery fees, weights and stores. Check the store's history before you decide."
+        subtitle="Buyer reports about listings, delivery fees, weights, stores and chats. Check the store's history before you decide."
       />
 
       <FilterChips
@@ -130,6 +135,15 @@ const Reports = () => {
                           {overCap ? " (above the guide)" : ""}
                         </p>
                       </div>
+                    </div>
+                  ) : r.conversationId ? (
+                    // Reported from a chat: staff may read that chat now
+                    <div className="bg-surface rounded-xl p-3">
+                      <p className="font-bold">Chat with the store</p>
+                      <p className="text-xs text-black/60 mt-1">Reported from the buyer's Messages. Opening it is recorded in the activity log.</p>
+                      <button onClick={() => setChatId(r.conversationId)} className="mt-2 font-body text-xs font-bold underline flex items-center gap-1">
+                        <Icon name="forum" size={16} /> Read the chat
+                      </button>
                     </div>
                   ) : (
                     <div className="bg-surface rounded-xl p-3">
@@ -207,6 +221,7 @@ const Reports = () => {
           className="w-full px-5 py-3 font-body text-sm rounded-xl resize-y"
         />
       </ConfirmModal>
+      <ReportedChatModal conversationId={chatId} onClose={() => setChatId(null)} />
     </div>
   );
 };

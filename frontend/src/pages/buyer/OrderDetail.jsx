@@ -8,6 +8,8 @@ import { fetchOrder, checkPayment, cancelMyOrder, payOrderAgain } from "../../ap
 import ConfirmModal from "../../components/ConfirmModal.jsx";
 // Report the store behind this order (11-26)
 import ReportModal from "../../components/ReportModal.jsx";
+// Talk to the seller or PropeBuy Support about this order (12-07)
+import MessageButton from "../../components/chat/MessageButton.jsx";
 import Icon from "../../components/Icon.jsx";
 import { formatPeso } from "../../utils/format.js";
 // Live tick — socket events refetch this page, no manual refresh
@@ -228,6 +230,19 @@ const OrderDetail = () => {
           </button>
         </div>
       )}
+      {/* Talk about this order (12-07): the seller first, PropeBuy Support if that fails */}
+      <div className="mt-5 flex flex-col sm:flex-row sm:items-center sm:justify-end gap-3">
+        <MessageButton
+          target={{ orderId: order.id }}
+          attach={{ kind: "order", id: order.id, label: `Order #${order.id}` }}
+        />
+        <Link
+          to={`/messages?support=ORDER_PROBLEM&order=${order.id}`}
+          className="font-body text-sm text-black/70 hover:text-black underline flex items-center justify-center gap-1"
+        >
+          <Icon name="support_agent" size={18} /> Contact PropeBuy Support
+        </Link>
+      </div>
       {/* Report the store — any order, for scams, no-shows or rude sellers */}
       <div className="mt-3 flex justify-end">
         <button

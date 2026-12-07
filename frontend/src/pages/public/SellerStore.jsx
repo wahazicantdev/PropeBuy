@@ -10,6 +10,9 @@ import Icon from "../../components/Icon.jsx";
 import { fetchProducts } from "../../api/product.api.js";
 import Pagination from "../../components/Pagination.jsx";
 import { usePaged } from "../../hooks/usePaged.js";
+// Buyers message the store from its page (12-07)
+import MessageButton from "../../components/chat/MessageButton.jsx";
+import { useAuthStore } from "../../stores/auth.store.js";
 
 // Map code loads only on stores that have a pin
 const StoreMap = lazy(() => import("../../components/StoreMap.jsx"));
@@ -26,6 +29,8 @@ const SellerStore = () => {
   // This vendor's live listings
   const [products, setProducts] = useState([]);
   const [loading, setLoading] = useState(true);
+  // Sellers and staff do not message stores; buyers and guests do
+  const role = useAuthStore((s) => s.user?.role);
 
   // Load the store's listings — backend filters by sellerId
   useEffect(() => {
@@ -98,6 +103,12 @@ const SellerStore = () => {
                     Barangay {barangay?.name || "—"}, Muntinlupa
                   </span>
                 </div>
+                {/* Ask the store a question (12-07) */}
+                {(!role || role === "BUYER") && seller?.id && (
+                  <div className="mt-4">
+                    <MessageButton target={{ sellerId: seller.id }} label="Message store" />
+                  </div>
+                )}
                 {/* Store address and pin — buyers find the shop for pickup */}
                 {seller?.address && (
                   <p className="mt-3 flex items-start gap-1.5 font-body text-sm text-black/70">

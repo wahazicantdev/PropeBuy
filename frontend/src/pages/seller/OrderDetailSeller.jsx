@@ -7,6 +7,8 @@ import { useAuthStore } from "../../stores/auth.store.js";
 import { OrderPill, PaymentPill } from "../../components/OrderStatus.jsx";
 import ConfirmModal from "../../components/ConfirmModal.jsx";
 import Spinner from "../../components/Spinner.jsx";
+// Seller messages the buyer of this order (12-07)
+import MessageButton from "../../components/chat/MessageButton.jsx";
 import {
   fetchOrder,
   updateOrderStatus,
@@ -293,6 +295,15 @@ const OrderDetailSeller = () => {
           <p className="font-body text-xs text-passive truncate">
             Barangay {order.buyer?.barangay?.name || "not set"}
           </p>
+          {/* Chat with the buyer about this order (12-07) */}
+          <div className="mt-3">
+            <MessageButton
+              target={{ orderId: order.id }}
+              attach={{ kind: "order", id: order.id, label: `Order #${order.id}` }}
+              label="Message buyer"
+              className="btn-outline btn-active rounded-full h-9 px-4 font-body text-xs font-medium flex items-center gap-1.5 disabled:opacity-50"
+            />
+          </div>
         </div>
         {/* Delivery — enum labels */}
         <div>
