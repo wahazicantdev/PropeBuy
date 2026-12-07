@@ -79,6 +79,12 @@ const Earnings = () => {
       <PageHeader
         title="Earnings"
         subtitle="Money from online payments. Cash payments go straight to you and never show here."
+        actions={
+          // Questions about a payout go to PropeBuy Support (12-07)
+          <Link to="/seller/messages?support=PAYOUT" className="btn-outline rounded-full px-4 py-2 font-body text-sm font-medium flex items-center gap-1.5">
+            <Icon name="support_agent" size={18} /> Ask about a payout
+          </Link>
+        }
       />
 
       {/* No account yet — payouts cannot be sent */}

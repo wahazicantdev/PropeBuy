@@ -333,3 +333,38 @@ export const notifySellerReportAction = (sellerId, label, action, note) => {
     link: "/seller/products",
   });
 };
+
+// ── MESSAGING (12-07) ──────────────────────────────────
+// Chat messages themselves arrive live through the socket and the unread
+// badge, so the bell is not flooded with every line. The bell only gets
+// the support events a person must not miss.
+
+// New support chat: every super admin and moderator hears about it
+export const notifyAdminsNewSupportChat = (conversationId, topicLabel, role) => {
+  prisma.user
+    .findMany({
+      where: { role: "ADMIN", accountStatus: "VERIFIED", adminLevel: { in: ["SUPER_ADMIN", "MODERATOR"] } },
+      select: { id: true },
+    })
+    .then((admins) =>
+      admins.forEach((admin) =>
+        saveNotification(admin.id, {
+          type: "SUPPORT",
+          title: "New support chat",
+          message: `A ${role === "SELLER" ? "seller" : "buyer"} needs help: ${topicLabel}.`,
+          link: `/admin/support/${conversationId}`,
+        }),
+      ),
+    )
+    .catch((err) => console.error("Support alert failed:", err.message));
+};
+
+// PropeBuy Support answered or started a chat with a member
+export const notifySupportReply = (memberId, role, conversationId, started = false) => {
+  saveNotification(memberId, {
+    type: "SUPPORT",
+    title: started ? "Message from PropeBuy Support" : "PropeBuy Support replied",
+    message: started ? "PropeBuy Support sent you a message." : "There is a new reply in your support chat.",
+    link: `${role === "SELLER" ? "/seller/messages" : "/messages"}/${conversationId}`,
+  });
+};

@@ -6,6 +6,8 @@ import { fetchMe } from "../../api/auth.api.js";
 import Icon from "../Icon.jsx";
 import Spinner from "../Spinner.jsx";
 import { adminCan, adminHome, LEVEL_LABEL } from "../../utils/adminAccess.js";
+// Support chats waiting for the team (12-07)
+import { useSupportUnread } from "../../hooks/useUnread.js";
 
 // Admin links, grouped by job. Each names the area it belongs to, and a
 // staff member sees only the areas their level may use (Yoy, 11-18).
@@ -30,6 +32,7 @@ const GROUPS = [
       { to: "/admin/products", label: "Products", icon: "inventory_2", area: "products" },
       { to: "/admin/orders", label: "Orders", icon: "receipt_long", area: "orders" },
       { to: "/admin/reports", label: "Reports", icon: "gavel", area: "reports" },
+      { to: "/admin/support", label: "Support inbox", icon: "support_agent", area: "support" },
       { to: "/admin/payouts", label: "Payouts", icon: "payments", area: "payouts" },
     ],
   },
@@ -49,6 +52,8 @@ const AdminLayout = () => {
   const { user, logout } = useAuthStore();
   // Barangay a verifier works for, from /auth/me
   const [barangayName, setBarangayName] = useState(null);
+  // Badge only for levels that can open the inbox (not verifiers)
+  const supportUnread = useSupportUnread(adminCan(user, "support"));
 
   // Refresh the staff level and barangay once. Sessions saved before the
   // roles update have no adminLevel yet, and the menu waits for it.
@@ -80,7 +85,12 @@ const AdminLayout = () => {
   }
 
   // Only the links this level may open, and no empty group titles
-  const groups = GROUPS.map((g) => ({ ...g, links: g.links.filter((l) => adminCan(user, l.area)) })).filter(
+  const groups = GROUPS.map((g) => ({
+    ...g,
+    links: g.links
+      .filter((l) => adminCan(user, l.area))
+      .map((l) => (l.area === "support" ? { ...l, badge: supportUnread } : l)),
+  })).filter(
     (g) => g.links.length > 0,
   );
   const verifier = user.adminLevel === "BARANGAY_VERIFIER";

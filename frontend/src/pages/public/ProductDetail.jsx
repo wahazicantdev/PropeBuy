@@ -10,6 +10,8 @@ import ProductCard from "../../components/ProductCard.jsx";
 import Icon from "../../components/Icon.jsx";
 // Buyers report a listing, its delivery fee or its weight (11-26)
 import ReportModal from "../../components/ReportModal.jsx";
+// Buyers message the seller about this product (12-07)
+import MessageButton from "../../components/chat/MessageButton.jsx";
 import { fetchProduct, fetchProducts } from "../../api/product.api.js";
 import { useAuthStore } from "../../stores/auth.store.js";
 import { useCartStore } from "../../stores/cart.store.js";
@@ -250,6 +252,15 @@ const ProductDetail = () => {
             {product.seller?.accountStatus === "VERIFIED" && (
               <div className="mt-3">
                 <VerifiedBadge />
+              </div>
+            )}
+            {/* Ask the seller before buying (12-07) — buyers and guests */}
+            {(!isAuthenticated || role === "BUYER") && (
+              <div className="mt-4">
+                <MessageButton
+                  target={{ productId: product.id }}
+                  attach={{ kind: "product", id: product.id, label: product.name, imageUrl: product.imageUrl }}
+                />
               </div>
             )}
             <hr className="my-6 border-black/10" />

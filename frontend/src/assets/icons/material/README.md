@@ -73,6 +73,7 @@ material/
 │   ├── delete.svg
 │   ├── download.svg
 │   ├── edit.svg
+│   ├── edit_square.svg   (new chat)
 │   ├── filter_list.svg
 │   ├── refresh.svg
 │   ├── remove.svg
@@ -90,6 +91,7 @@ material/
 │   ├── notifications.svg
 │   ├── pending.svg
 │   ├── schedule.svg
+│   ├── shield.svg   (chat safety note)
 │   ├── warning.svg
 ├── documents/   ← verification paperwork: ID, certificate, OCR scan
 │   ├── description.svg
@@ -110,6 +112,11 @@ material/
 │   ├── toggle_on.svg
 ├── media/   ← pictures: image placeholder
 │   ├── image.svg
+├── communication/   ← messaging: chats, support, send
+│   ├── chat.svg
+│   ├── forum.svg
+│   ├── send.svg
+│   ├── support_agent.svg
 ```
 
 ## Add an icon

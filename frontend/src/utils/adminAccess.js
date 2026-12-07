@@ -16,6 +16,7 @@ export const ADMIN_AREAS = {
   products: [SUPER, MOD],
   orders: [SUPER, MOD],
   reports: [SUPER, MOD],
+  support: [SUPER, MOD], // PropeBuy Support inbox (12-07)
   payouts: [SUPER],
   settings: [SUPER],
   staff: [SUPER],
