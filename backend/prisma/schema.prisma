@@ -59,6 +59,12 @@ model User {
   reportsFiled    Report[]      @relation("ReportReporter")
   reportsAgainst  Report[]      @relation("ReportSeller")
   reportsHandled  Report[]      @relation("ReportHandler")
+  // Messaging (12-07): chats as the buyer or member, as the seller,
+  // support chats a staff member claimed, and every message sent
+  chatsAsMember   Conversation[] @relation("ConversationMember")
+  chatsAsSeller   Conversation[] @relation("ConversationSeller")
+  chatsAssigned   Conversation[] @relation("ConversationAssignee")
+  messagesSent    Message[]      @relation("MessageSender")
   barangay        Barangay?     @relation(fields: [barangayId], references: [id])
 
   @@map("users")
@@ -151,6 +157,7 @@ model Product {
   reviews     Review[]
   variants    ProductVariant[]
   reports     Report[]
+  messages    Message[]   // chat messages that asked about this product
   barangay    Barangay    @relation(fields: [barangayId], references: [id])
   category    Category    @relation(fields: [categoryId], references: [id])
   seller      User        @relation(fields: [sellerId], references: [id])
@@ -198,6 +205,7 @@ model Order {
   orderItems      OrderItem[]
   earnings        SellerEarning[]
   reports         Report[]
+  messages        Message[]     // chat messages about this order
 
   @@map("orders")
 }
@@ -339,6 +347,7 @@ model Report {
   sellerId    Int          // the store being reported, always set
   productId   Int?         // set when reported from a product page
   orderId     Int?         // set when reported from an order
+  conversationId Int?      // set when reported from a chat (12-07)
   reason      ReportReason
   details     String?      // what the buyer saw, up to 500 characters
   status      ReportStatus @default(OPEN)
@@ -352,10 +361,92 @@ model Report {
   handledBy   User?        @relation("ReportHandler", fields: [handledById], references: [id])
   product     Product?     @relation(fields: [productId], references: [id])
   order       Order?       @relation(fields: [orderId], references: [id])
+  conversation Conversation? @relation(fields: [conversationId], references: [id], onDelete: SetNull)
 
   @@index([status, createdAt])
   @@index([sellerId])
   @@map("reports")
+}
+
+// ── MESSAGING (12-07) ──────────────────────────────────
+// Two kinds of chat share these tables:
+//   DIRECT  — one buyer and one seller. One thread per pair; each message
+//             may carry the product or order it is about.
+//   SUPPORT — a buyer or seller and the PropeBuy Support team (super
+//             admins and moderators share one inbox). The member sees
+//             "PropeBuy Support"; the staff name is kept for the record.
+// Staff never read a DIRECT chat unless one side reported it.
+model Conversation {
+  id              Int                @id @default(autoincrement())
+  type            ConversationType
+  memberId        Int                // DIRECT: the buyer. SUPPORT: the buyer or seller
+  sellerId        Int?               // DIRECT only
+  topic           SupportTopic?      // SUPPORT only
+  status          ConversationStatus @default(OPEN) // SUPPORT: open until staff resolve it
+  assignedToId    Int?               // SUPPORT: staff member who claimed it
+  relatedConversationId Int?         // SUPPORT about a reported DIRECT chat
+  reportedAt      DateTime?          // DIRECT: once reported, staff may read it
+  // Last message, so lists and unread badges need no extra query
+  lastMessageAt   DateTime           @default(now())
+  lastMessageText String?
+  lastSenderId    Int?
+  // When each side last opened the chat
+  memberReadAt    DateTime?
+  sellerReadAt    DateTime?
+  staffReadAt     DateTime?
+  createdAt       DateTime           @default(now())
+  member          User               @relation("ConversationMember", fields: [memberId], references: [id], onDelete: Cascade)
+  seller          User?              @relation("ConversationSeller", fields: [sellerId], references: [id], onDelete: Cascade)
+  assignedTo      User?              @relation("ConversationAssignee", fields: [assignedToId], references: [id], onDelete: SetNull)
+  messages        Message[]
+  reports         Report[]
+
+  // One DIRECT thread per buyer and seller. SUPPORT rows have no seller,
+  // and Postgres treats those nulls as different, so a member may open
+  // several support chats.
+  @@unique([type, memberId, sellerId])
+  @@index([memberId, lastMessageAt])
+  @@index([sellerId, lastMessageAt])
+  @@index([type, status, lastMessageAt])
+  @@map("conversations")
+}
+
+model Message {
+  id             Int          @id @default(autoincrement())
+  conversationId Int
+  senderId       Int
+  body           String       // up to 1000 characters
+  productId      Int?         // product card shown above the message
+  orderId        Int?         // order card shown above the message
+  createdAt      DateTime     @default(now())
+  conversation   Conversation @relation(fields: [conversationId], references: [id], onDelete: Cascade)
+  sender         User         @relation("MessageSender", fields: [senderId], references: [id], onDelete: Cascade)
+  product        Product?     @relation(fields: [productId], references: [id], onDelete: SetNull)
+  order          Order?       @relation(fields: [orderId], references: [id], onDelete: SetNull)
+
+  @@index([conversationId, createdAt])
+  @@map("messages")
+}
+
+enum ConversationType {
+  DIRECT
+  SUPPORT
+}
+
+enum ConversationStatus {
+  OPEN
+  RESOLVED
+}
+
+// What a support chat is about — the inbox groups and filters by it
+enum SupportTopic {
+  VERIFICATION    // account or document verification
+  ORDER_PROBLEM   // an order, refund or a seller not answering
+  PAYOUT          // seller payouts
+  LISTING         // a product, listing or category
+  REPORT_APPEAL   // a warning or removed product the seller disagrees with
+  REPORTED_CHAT   // a seller reported a chat with a buyer
+  OTHER
 }
 
 enum ReportReason {
