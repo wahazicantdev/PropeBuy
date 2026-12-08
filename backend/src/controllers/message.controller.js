@@ -272,7 +272,7 @@ export const getConversation = async (req, res) => {
   const side = sideOf(conversation, me);
   // Messages, orders and the read mark don't depend on each other,
   // so run them together (one round trip to the database, not three)
-  const [newest, orders] = await Promise.all([
+  const [newest, orders, , myReport] = await Promise.all([
     prisma.message.findMany({
       where: { conversationId: id },
       orderBy: { createdAt: "desc" },
@@ -293,6 +293,20 @@ export const getConversation = async (req, res) => {
       where: { id },
       data: side === "seller" ? { sellerReadAt: new Date() } : { memberReadAt: new Date() },
     }),
+    // Did *this* user report the chat? Same check reportConversation uses to
+    // block a duplicate. Each side sees only its own report, so the other
+    // person can still report and never learns they were reported (12-08 E2E 368)
+    conversation.type !== "DIRECT"
+      ? null
+      : side === "seller"
+        ? prisma.conversation.findFirst({
+            where: { type: "SUPPORT", memberId: me, relatedConversationId: id, status: "OPEN" },
+            select: { id: true },
+          })
+        : prisma.report.findFirst({
+            where: { reporterId: me, conversationId: id, status: "OPEN" },
+            select: { id: true },
+          }),
   ]);
   // Then refresh this user's own badges
   io.to(`user_${me}`).emit("conversation_update", { conversationId: id });
@@ -302,7 +316,8 @@ export const getConversation = async (req, res) => {
     data: {
       ...shapeListItem(conversation, me),
       unread: false,
-      reported: Boolean(conversation.reportedAt),
+      // Only this user's own report; reportedAt still decides staff access
+      reported: Boolean(myReport),
       mySide: side,
       orders,
       messages: newest.reverse().map((m) => shapeMessage(m)),
