@@ -275,7 +275,8 @@ const SupportInbox = () => {
         <h1 className="text-2xl md:text-3xl text-black">Support inbox</h1>
         <p className="font-body text-sm text-passive mt-1">Questions from buyers and sellers. Claim a chat, reply, then mark it resolved.</p>
       </div>
-      <div className="grid md:grid-cols-[22rem_1fr] rounded-xl border border-black/10 overflow-hidden h-[calc(100dvh-13rem)] md:h-[calc(100dvh-12rem)] min-h-112">
+      {/* grid-cols-1 = one column that can shrink, so long previews never widen the panel on phones (12-08) */}
+      <div className="grid grid-cols-1 md:grid-cols-[22rem_1fr] rounded-xl border border-black/10 overflow-hidden h-[calc(100dvh-13rem)] md:h-[calc(100dvh-12rem)] min-h-112">
         {listPane}
         {chatPane}
       </div>

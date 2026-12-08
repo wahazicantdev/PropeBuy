@@ -147,7 +147,7 @@ const Messages = ({ base }) => {
 
   // ── List pane ──
   const listPane = (
-    <div className={`${activeId ? "hidden md:flex" : "flex"} flex-col min-h-0 border-r border-black/10`}>
+    <div className={`${activeId ? "hidden md:flex" : "flex"} flex-col min-h-0 min-w-0 border-r border-black/10`}>
       {/* Tabs */}
       <div className="flex gap-2 p-3 border-b border-black/10">
         {[
@@ -324,7 +324,8 @@ const Messages = ({ base }) => {
           Chat with {isSeller ? "your buyers" : "stores"}, or ask PropeBuy Support. Every chat stays on record inside PropeBuy.
         </p>
       </div>
-      <div className="grid md:grid-cols-[20rem_1fr] rounded-xl border border-black/10 overflow-hidden h-[calc(100dvh-13rem)] md:h-[calc(100dvh-15rem)] min-h-112">
+      {/* grid-cols-1 = one column that can shrink, so a long last message is cut with "..." instead of widening the panel on phones (12-08) */}
+      <div className="grid grid-cols-1 md:grid-cols-[20rem_1fr] rounded-xl border border-black/10 overflow-hidden h-[calc(100dvh-13rem)] md:h-[calc(100dvh-15rem)] min-h-112">
         {listPane}
         {chatPane}
       </div>
